@@ -1,0 +1,24 @@
+info:
+  name: blank-passenger-name
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: http://localhost:8080/api/flights/FL123/reservations
+  body:
+    type: json
+    data: |-
+      {
+        "passengers": [
+          {"firstName": "", "lastName": "Doe"}
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
