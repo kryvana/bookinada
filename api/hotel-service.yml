@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
   title: Bookinada Hotel Service API
-  description: Search hotels, view hotel details and reserve rooms.
-  version: 1.0.0
+  description: Search hotels, view hotel and room details and reserve rooms.
+  version: 1.1.0
   license:
     name: MIT
     url: https://opensource.org/licenses/MIT
@@ -19,7 +19,11 @@ security:
 paths:
   /hotels:
     get:
-      summary: Lists all available hotels matching search criteria.
+      summary: Lists hotels matching the search criteria.
+      description: >
+        Returns hotels in the given location that have at least one room
+        with capacity >= numGuests that is free for the whole stay
+        (checkIn inclusive, checkOut exclusive).
       operationId: searchHotels
       security: []
       parameters:
@@ -50,13 +54,6 @@ paths:
             type: integer
             minimum: 1
           example: 2
-        - name: numRooms
-          in: query
-          required: true
-          schema:
-            type: integer
-            minimum: 1
-          example: 1
       responses:
         '200':
           description: Successful response (empty array if no hotels match).
@@ -94,11 +91,86 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
-  /hotels/{hotelId}/reservations:
+  /hotels/{hotelId}/rooms:
     parameters:
       - $ref: '#/components/parameters/HotelId'
+    get:
+      summary: Lists the rooms of a specific hotel.
+      description: >
+        Without query parameters, returns all rooms of the hotel.
+        If checkIn and checkOut are given (both or neither), only rooms that
+        are free for the whole stay are returned. If numGuests is given,
+        only rooms with capacity >= numGuests are returned.
+      operationId: getHotelRooms
+      security: []
+      parameters:
+        - name: checkIn
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          example: '2026-12-20'
+        - name: checkOut
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          example: '2026-12-23'
+        - name: numGuests
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+          example: 2
+      responses:
+        '200':
+          description: Successful response (empty array if no rooms match).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Room'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /hotels/{hotelId}/rooms/{roomId}:
+    parameters:
+      - $ref: '#/components/parameters/HotelId'
+      - $ref: '#/components/parameters/RoomId'
+    get:
+      summary: Retrieves detailed information about a specific room.
+      operationId: getRoomDetails
+      security: []
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Room'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /hotels/{hotelId}/rooms/{roomId}/reservations:
+    parameters:
+      - $ref: '#/components/parameters/HotelId'
+      - $ref: '#/components/parameters/RoomId'
     post:
-      summary: Creates a reservation for rooms at a selected hotel after verifying room availability for the requested dates.
+      summary: Creates a reservation for a specific room after verifying its availability for the requested dates.
       operationId: createHotelReservation
       requestBody:
         required: true
@@ -111,7 +183,7 @@ paths:
           description: Reservation created
           headers:
             Location:
-              description: URL of the newly created reservation.
+              description: URL of the newly created reservation (e.g. /api/reservations/RE457).
               schema:
                 type: string
           content:
@@ -125,17 +197,39 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: Insufficient rooms available for the requested dates (overlapping reservation).
+          description: Selected room is not available for the requested dates (overlapping reservation).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
         '422':
-          description: Invalid request values (e.g. checkOut is not after checkIn).
+          description: Invalid request values (e.g. checkOut is not after checkIn, or numGuests exceeds the room capacity).
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /reservations/{reservationId}:
+    parameters:
+      - $ref: '#/components/parameters/ReservationId'
+    get:
+      summary: Retrieves a specific reservation.
+      operationId: getHotelReservation
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HotelReservation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
 
@@ -154,11 +248,25 @@ components:
       schema:
         type: string
       example: HO789
+    RoomId:
+      name: roomId
+      in: path
+      required: true
+      schema:
+        type: string
+      example: R234
+    ReservationId:
+      name: reservationId
+      in: path
+      required: true
+      schema:
+        type: string
+      example: RE457
 
   schemas:
     Hotel:
       type: object
-      required: [id, name, location, pricePerNight, availableRooms]
+      required: [id, name, location]
       properties:
         id:
           type: string
@@ -169,15 +277,30 @@ components:
         location:
           type: string
           example: Lisbon
+
+    Room:
+      type: object
+      required: [id, hotelId, type, capacity, pricePerNight]
+      properties:
+        id:
+          type: string
+          example: R234
+        hotelId:
+          type: string
+          example: HO789
+        type:
+          type: string
+          example: Double Deluxe
+        capacity:
+          type: integer
+          minimum: 1
+          description: Maximum number of guests.
+          example: 2
         pricePerNight:
           type: number
           format: double
-          description: Price per room per night.
+          description: Price per night for this room.
           example: 120.00
-        availableRooms:
-          type: integer
-          minimum: 0
-          example: 5
 
     GuestDetails:
       type: object
@@ -192,7 +315,7 @@ components:
 
     HotelReservationRequest:
       type: object
-      required: [checkIn, checkOut, numGuests, numRooms, guestDetails]
+      required: [checkIn, checkOut, numGuests, guestDetails]
       properties:
         checkIn:
           type: string
@@ -206,16 +329,12 @@ components:
           type: integer
           minimum: 1
           example: 2
-        numRooms:
-          type: integer
-          minimum: 1
-          example: 1
         guestDetails:
           $ref: '#/components/schemas/GuestDetails'
 
     HotelReservation:
       type: object
-      required: [reservationId, hotelId, checkIn, checkOut, numGuests, numRooms, guestDetails, totalPrice]
+      required: [reservationId, hotelId, roomId, checkIn, checkOut, numGuests, guestDetails, totalPrice]
       properties:
         reservationId:
           type: string
@@ -223,6 +342,9 @@ components:
         hotelId:
           type: string
           example: HO789
+        roomId:
+          type: string
+          example: R234
         checkIn:
           type: string
           format: date
@@ -234,14 +356,12 @@ components:
         numGuests:
           type: integer
           example: 2
-        numRooms:
-          type: integer
-          example: 1
         guestDetails:
           $ref: '#/components/schemas/GuestDetails'
         totalPrice:
           type: number
           format: double
+          description: pricePerNight x number of nights.
           example: 360.00
 
     Error:
@@ -250,10 +370,20 @@ components:
       properties:
         code:
           type: string
-          example: ROOMS_UNAVAILABLE
+          enum:
+            - INVALID_REQUEST
+            - INVALID_DATES
+            - GUESTS_EXCEED_CAPACITY
+            - UNAUTHORIZED
+            - HOTEL_NOT_FOUND
+            - ROOM_NOT_FOUND
+            - RESERVATION_NOT_FOUND
+            - ROOM_UNAVAILABLE
+            - INTERNAL_ERROR
+          example: ROOM_UNAVAILABLE
         message:
           type: string
-          example: No rooms available for the requested dates.
+          example: The room is not available for the requested dates.
 
   responses:
     BadRequest:
@@ -269,13 +399,13 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     NotFound:
-      description: Hotel ID does not exist.
+      description: Hotel, room or reservation does not exist (or the room does not belong to the hotel).
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
     UnprocessableEntity:
-      description: Invalid request values.
+      description: Invalid request values (e.g. checkOut is not after checkIn).
       content:
         application/json:
           schema:
