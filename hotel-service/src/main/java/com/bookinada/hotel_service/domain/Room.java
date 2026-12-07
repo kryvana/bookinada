@@ -1,5 +1,7 @@
 package com.bookinada.hotel_service.domain;
 
+import com.bookinada.hotel_service.domain.exceptions.InvalidRequestException;
+
 import java.math.BigDecimal;
 import java.util.Objects;
 
@@ -36,7 +38,7 @@ public class Room {
 
     public boolean canAccommodate(int numGuests) {
         if (numGuests < 1) {
-            throw new IllegalArgumentException("Number of guests must be greater than 0");
+            throw new InvalidRequestException("Number of guests must be greater than 0");
         }
         return numGuests <= capacity;
     }
@@ -48,12 +50,12 @@ public class Room {
 
     @Override
     public boolean equals(Object o) {
-        return this == o || (o instanceof Room other && id.equals(other.id));
+        return this == o || (o instanceof Room other && id.equals(other.id) && hotelId.equals(other.hotelId));
     }
 
     @Override
     public int hashCode() {
-        return id.hashCode();
+        return Objects.hash(hotelId, id);
     }
 
     public String getId() {

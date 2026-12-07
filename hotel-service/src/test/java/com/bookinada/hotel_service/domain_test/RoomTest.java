@@ -129,12 +129,20 @@ class RoomTest {
     // ---- equality (entity: identity = id) ---------------------------------
 
     @Test
-    void equals_sameId_isTrueEvenIfOtherFieldsDiffer() {
+    void equals_sameIdAndHotel_isTrueEvenIfOtherFieldsDiffer() {
         Room a = new Room("R234", "HO789", "Double", 2, PRICE);
-        Room b = new Room("R234", "HO111", "Suite", 4, new BigDecimal("300.00"));
+        Room b = new Room("R234", "HO789", "Suite", 4, new BigDecimal("300.00"));
 
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
+    }
+
+    @Test
+    void equals_sameIdInDifferentHotel_isFalse() {
+        Room a = new Room("R234", "HO789", "Double", 2, PRICE);
+        Room b = new Room("R234", "HO111", "Double", 2, PRICE);
+
+        assertNotEquals(a, b);
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.bookinada.hotel_service.domain_test;
 
 import com.bookinada.hotel_service.domain.DateRange;
 import com.bookinada.hotel_service.domain.exceptions.InvalidDateRangeException;
+import com.bookinada.hotel_service.domain.exceptions.InvalidRequestException;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -27,7 +28,7 @@ public class DateRangeTest {
 
     @Test
     void nullDates_throw() {
-        assertThrows(IllegalArgumentException.class, () -> new DateRange(null, null));
+        assertThrows(InvalidRequestException.class, () -> new DateRange(null, null));
     }
 
     @Test

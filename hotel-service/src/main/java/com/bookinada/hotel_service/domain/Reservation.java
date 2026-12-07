@@ -1,6 +1,7 @@
 package com.bookinada.hotel_service.domain;
 
 import com.bookinada.hotel_service.domain.exceptions.CapacityExceededException;
+import com.bookinada.hotel_service.domain.exceptions.InvalidRequestException;
 
 import java.math.BigDecimal;
 
@@ -27,10 +28,10 @@ public class Reservation {
             throw new IllegalArgumentException("Stay must not be null");
         }
         if (guestDetails == null) {
-            throw new IllegalArgumentException("Guest details must not be null");
+            throw new InvalidRequestException("Guest details must not be null");
         }
         if (numberOfGuests < 1) {
-            throw new IllegalArgumentException("Number of guests must be greater than 0");
+            throw new InvalidRequestException("Number of guests must be greater than 0");
         }
         if (totalPrice == null || totalPrice.compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Total price must not be negative");
@@ -72,7 +73,7 @@ public class Reservation {
     }
 
     public boolean isForRoom(Room room) {
-        return roomId.equals(room.getId());
+        return roomId.equals(room.getId()) && hotelId.equals(room.getHotelId());
     }
 
     public String getId() {

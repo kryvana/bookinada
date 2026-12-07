@@ -5,6 +5,7 @@ import com.bookinada.hotel_service.domain.GuestDetails;
 import com.bookinada.hotel_service.domain.Reservation;
 import com.bookinada.hotel_service.domain.Room;
 import com.bookinada.hotel_service.domain.exceptions.CapacityExceededException;
+import com.bookinada.hotel_service.domain.exceptions.InvalidRequestException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -79,14 +80,14 @@ class ReservationTest {
     }
 
     @Test
-    void create_zeroGuests_throwsIllegalArgument() {
-        assertThrows(IllegalArgumentException.class,
+    void create_zeroGuests_throwsInvalidRequest() {
+        assertThrows(InvalidRequestException.class,
                 () -> Reservation.create("RE1", room, stay, 0, guest));
     }
 
     @Test
-    void create_negativeGuests_throwsIllegalArgument() {
-        assertThrows(IllegalArgumentException.class,
+    void create_negativeGuests_throwsInvalidRequest() {
+        assertThrows(InvalidRequestException.class,
                 () -> Reservation.create("RE1", room, stay, -1, guest));
     }
 
@@ -103,8 +104,8 @@ class ReservationTest {
     }
 
     @Test
-    void create_nullGuest_throwsIllegalArgument() {
-        assertThrows(IllegalArgumentException.class,
+    void create_nullGuest_throwsInvalidRequest() {
+        assertThrows(InvalidRequestException.class,
                 () -> Reservation.create("RE1", room, stay, 2, null));
     }
 
@@ -160,6 +161,13 @@ class ReservationTest {
         Room other = new Room("R999", "HO789", "Single", 1, new BigDecimal("80.00"));
 
         assertFalse(reservation("RE1").isForRoom(other));
+    }
+
+    @Test
+    void isForRoom_sameRoomIdInOtherHotel_isFalse() {
+        Room sameIdOtherHotel = new Room("R234", "HO111", "Double Deluxe", 2, new BigDecimal("120.00"));
+
+        assertFalse(reservation("RE1").isForRoom(sameIdOtherHotel));
     }
 
     // ---------- equals / hashCode ----------
