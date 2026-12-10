@@ -1,0 +1,29 @@
+info:
+  name: search-for-6-passengers
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://localhost:8080/api/flights?origin=MUC&destination=LIS&departureDate=2026-12-20&numPassengers=6
+  params:
+    - name: origin
+      value: MUC
+      type: query
+    - name: destination
+      value: LIS
+      type: query
+    - name: departureDate
+      value: 2026-12-20
+      type: query
+    - name: numPassengers
+      value: "6"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

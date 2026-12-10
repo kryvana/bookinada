@@ -1,0 +1,24 @@
+info:
+  name: insufficient-seats
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: http://localhost:8080/api/flights/FL567/reservations
+  body:
+    type: json
+    data: |-
+      {
+        "passengers": [
+          {"firstName": "Jane", "lastName": "Doe"}
+        ]
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
