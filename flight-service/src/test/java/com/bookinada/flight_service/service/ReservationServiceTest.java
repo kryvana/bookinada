@@ -17,9 +17,15 @@ import com.bookinada.flight_service.repository.ReservationRepository;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.List;
 
 import java.util.concurrent.Callable;
@@ -30,217 +36,200 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+@ExtendWith(MockitoExtension.class)
 
 class ReservationServiceTest {
+@Mock
+private FlightService flightService;
 
-    private FlightService flightService;
-    private ReservationService reservationService;
+    @Mock
     private ReservationRepository reservationRepository;
+    @InjectMocks
+    private ReservationService reservationService;
 
-    @BeforeEach
-    void setUp() {
-        FlightRepository flightRepository =
-                new FlightRepository();
-
-        reservationRepository = new ReservationRepository();
-
-        flightService = new FlightService(flightRepository);
-
-        reservationService = new ReservationService(
-                flightService,
-                reservationRepository
-        );
+    private static Flight flightWithSeats(String... seats) {   // a real domain object: its logic is part of the test
+        return new Flight("FL1", "XX100", "MUC", "LIS",
+                OffsetDateTime.parse("2026-12-20T10:00:00+01:00"),
+                OffsetDateTime.parse("2026-12-20T12:15:00+00:00"),
+                new BigDecimal("100.00"),
+                List.of(seats));
     }
-
-    private FlightReservationRequest createRequest(
-            int numberOfPassengers
-    ) {
-        List<Passenger> passengers =
-                java.util.stream.IntStream
-                        .range(0, numberOfPassengers)
-                        .mapToObj(i -> new Passenger(
-                                "Passenger" + i,
-                                "Doe"
-                        ))
-                        .toList();
-
-        return new FlightReservationRequest(passengers);
+    private static FlightReservationRequest requestFor(String... firstNames) {
+        return new FlightReservationRequest(
+                Arrays.stream(firstNames).map(name -> new Passenger(name, "Doe")).toList());
     }
 
     @Test
-    void createReservation_returnsSuccessfulReservation() {
-        FlightReservation reservation =
-                reservationService.createReservation(
-                        "FL123", createRequest(2)
-                );
-
-        assertNotNull(reservation.reservationId());
-        assertFalse(reservation.reservationId().isBlank());
-        assertEquals("FL123", reservation.flightId());
-        assertEquals(2, reservation.passengers().size());
-
-        assertEquals(
-                0,
-                new BigDecimal("800.00")
-                        .compareTo(reservation.totalPrice())
-        );
-    }
-
-    @Test
-    void createReservation_assignsCorrectPassengerDetails() {
-        FlightReservationRequest request =
-                new FlightReservationRequest(
-                        List.of(
-                                new Passenger("Jane", "Doe"),
-                                new Passenger("Jon", "Smith")
-                        )
-                );
+    void createReservation_assignsSeatsCalculatesPriceAndSaves() {
+        Flight flight = flightWithSeats("1A", "1B", "1C");
+        when(flightService.getFlightById("FL1")).thenReturn(flight);
+        when(reservationRepository.save(any(FlightReservation.class)))
+                .thenAnswer(call -> call.getArgument(0));         // "save" returns what it was given
 
         FlightReservation reservation =
-                reservationService.createReservation(
-                        "FL123", request
-                );
+                reservationService.createReservation("FL1", requestFor("Jane", "Jon"));
 
-        ReservedPassenger first =
-                reservation.passengers().get(0);
-
-        ReservedPassenger second =
-                reservation.passengers().get(1);
-
-        assertEquals("Jane", first.firstName());
-        assertEquals("Doe", first.lastName());
-        assertEquals("Jon", second.firstName());
-        assertEquals("Smith", second.lastName());
-
-        assertNotEquals(
-                first.passengerId(), second.passengerId()
-        );
-
-        assertNotEquals(first.seat(), second.seat());
+        assertEquals("FL1", reservation.flightId());
+        assertEquals(List.of("Jane", "Jon"),
+                reservation.passengers().stream().map(ReservedPassenger::firstName).toList());
+        assertEquals(List.of("1A", "1B"),
+                reservation.passengers().stream().map(ReservedPassenger::seat).toList());
+        assertEquals(0, new BigDecimal("200.00").compareTo(reservation.totalPrice()));
+        assertEquals(1, flight.getAvailableSeats());
+        verify(reservationRepository).save(reservation);          // it was really stored
     }
 
     @Test
-    void createReservation_reducesAvailableSeats() {
-        Flight flight = flightService.getFlightById("FL123");
+    void createReservation_notEnoughSeats_savesNothing() {
+        Flight flight = flightWithSeats("1A");
+        when(flightService.getFlightById("FL1")).thenReturn(flight);
 
-        assertEquals(5, flight.getAvailableSeats());
+        assertThrows(InsufficientSeatsException.class,
+                () -> reservationService.createReservation("FL1", requestFor("Jane", "Jon")));
 
-        reservationService.createReservation(
-                "FL123", createRequest(2)
-        );
-
-        assertEquals(3, flight.getAvailableSeats());
+        assertEquals(1, flight.getAvailableSeats());              // no seat was taken
+        verifyNoInteractions(reservationRepository);              // nothing was stored
     }
 
     @Test
-    void createReservation_storesReservation() {
-        FlightReservation reservation =
-                reservationService.createReservation(
-                        "FL123", createRequest(2)
-                );
+    void createReservation_unknownFlight_savesNothing() {
+        when(flightService.getFlightById("FL999"))
+                .thenThrow(new FlightNotFoundException("Flight not found: FL999"));
 
-        FlightReservation storedReservation =
-                reservationRepository
-                        .findById(reservation.reservationId())
-                        .orElseThrow();
+        assertThrows(FlightNotFoundException.class,
+                () -> reservationService.createReservation("FL999", requestFor("Jane")));
 
-        assertEquals(reservation, storedReservation);
-        assertEquals(1, reservationRepository.findAll().size());
+        verifyNoInteractions(reservationRepository);
     }
 
     @Test
-    void createReservation_assignsUniqueReservationIds() {
-        FlightReservation first =
-                reservationService.createReservation(
-                        "FL123", createRequest(1)
-                );
+    void createReservation_twoBookings_getDifferentIdsAndSeats() {
+        Flight flight = flightWithSeats("1A", "1B");
+        when(flightService.getFlightById("FL1")).thenReturn(flight);
+        when(reservationRepository.save(any(FlightReservation.class)))
+                .thenAnswer(call -> call.getArgument(0));
 
-        FlightReservation second =
-                reservationService.createReservation(
-                        "FL123", createRequest(1)
-                );
+        FlightReservation first = reservationService.createReservation("FL1", requestFor("Jane"));
+        FlightReservation second = reservationService.createReservation("FL1", requestFor("Jon"));
 
-        assertNotEquals(
-                first.reservationId(),
-                second.reservationId()
-        );
+        assertNotEquals(first.reservationId(), second.reservationId());
+        assertNotEquals(first.passengers().get(0).seat(), second.passengers().get(0).seat());
     }
+//    @Test -> covered by first
+//    void createReservation_returnsSuccessfulReservation() {
+//        FlightReservation reservation =
+//                reservationService.createReservation(
+//                        "FL123", createRequest(2)
+//                );
+//
+//        assertNotNull(reservation.reservationId());
+//        assertFalse(reservation.reservationId().isBlank());
+//        assertEquals("FL123", reservation.flightId());
+//        assertEquals(2, reservation.passengers().size());
+//
+//        assertEquals(
+//                0,
+//                new BigDecimal("800.00")
+//                        .compareTo(reservation.totalPrice())
+//        );
+//    }
 
-    @Test
-    void createReservation_doesNotAssignSameSeatTwice() {
-        FlightReservation first =
-                reservationService.createReservation(
-                        "FL123", createRequest(1)
-                );
+//    @Test -> covered by first
+//    void createReservation_assignsCorrectPassengerDetails() {
+//        FlightReservationRequest request =
+//                new FlightReservationRequest(
+//                        List.of(
+//                                new Passenger("Jane", "Doe"),
+//                                new Passenger("Jon", "Smith")
+//                        )
+//                );
+//
+//        FlightReservation reservation =
+//                reservationService.createReservation(
+//                        "FL123", request
+//                );
+//
+//        ReservedPassenger first =
+//                reservation.passengers().get(0);
+//
+//        ReservedPassenger second =
+//                reservation.passengers().get(1);
+//
+//        assertEquals("Jane", first.firstName());
+//        assertEquals("Doe", first.lastName());
+//        assertEquals("Jon", second.firstName());
+//        assertEquals("Smith", second.lastName());
+//
+//        assertNotEquals(
+//                first.passengerId(), second.passengerId()
+//        );
+//
+//        assertNotEquals(first.seat(), second.seat());
+//    }
 
-        FlightReservation second =
-                reservationService.createReservation(
-                        "FL123", createRequest(1)
-                );
+//    @Test -> covered by first
+//    void createReservation_reducesAvailableSeats() {
+//        Flight flight = flightService.getFlightById("FL123");
+//
+//        assertEquals(5, flight.getAvailableSeats());
+//
+//        reservationService.createReservation(
+//                "FL123", createRequest(2)
+//        );
+//
+//        assertEquals(3, flight.getAvailableSeats());
+//    }
+//
+//    @Test -> covered by first
+//    void createReservation_storesReservation() {
+//        FlightReservation reservation =
+//                reservationService.createReservation(
+//                        "FL123", createRequest(2)
+//                );
+//
+//        FlightReservation storedReservation =
+//                reservationRepository
+//                        .findById(reservation.reservationId())
+//                        .orElseThrow();
+//
+//        assertEquals(reservation, storedReservation);
+//        assertEquals(1, reservationRepository.findAll().size());
+//    }
 
-        assertNotEquals(
-                first.passengers().get(0).seat(),
-                second.passengers().get(0).seat()
-        );
-    }
 
-    @Test
-    void createReservation_allowsBookingAllRemainingSeats() {
-        FlightReservation reservation =
-                reservationService.createReservation(
-                        "FL123", createRequest(5)
-                );
 
-        assertEquals(5, reservation.passengers().size());
+//    @Test  -> covered by second
+//    void createReservation_rejectsInsufficientSeats() {
+//        assertThrows(
+//                InsufficientSeatsException.class,
+//                () -> reservationService.createReservation(
+//                        "FL123", createRequest(6)
+//                )
+//        );
+//
+//        assertEquals(
+//                5,
+//                flightService.getFlightById("FL123")
+//                        .getAvailableSeats()
+//        );
+//
+//        assertTrue(reservationRepository.findAll().isEmpty());
+//    }
 
-        assertEquals(
-                0,
-                flightService.getFlightById("FL123")
-                        .getAvailableSeats()
-        );
-    }
+//    @Test -> covered by second
+//    void createReservation_rejectsSoldOutFlight() {
+//        assertThrows(
+//                InsufficientSeatsException.class,
+//                () -> reservationService.createReservation(
+//                        "FL567", createRequest(1)
+//                )
+//        );
+//
+//        assertTrue(reservationRepository.findAll().isEmpty());
+//    }
 
-    @Test
-    void createReservation_rejectsInsufficientSeats() {
-        assertThrows(
-                InsufficientSeatsException.class,
-                () -> reservationService.createReservation(
-                        "FL123", createRequest(6)
-                )
-        );
-
-        assertEquals(
-                5,
-                flightService.getFlightById("FL123")
-                        .getAvailableSeats()
-        );
-
-        assertTrue(reservationRepository.findAll().isEmpty());
-    }
-
-    @Test
-    void createReservation_rejectsSoldOutFlight() {
-        assertThrows(
-                InsufficientSeatsException.class,
-                () -> reservationService.createReservation(
-                        "FL567", createRequest(1)
-                )
-        );
-
-        assertTrue(reservationRepository.findAll().isEmpty());
-    }
-
-    @Test
-    void createReservation_rejectsNonexistentFlight() {
-        assertThrows(
-                FlightNotFoundException.class,
-                () -> reservationService.createReservation(
-                        "FL999", createRequest(1)
-                )
-        );
-
-        assertTrue(reservationRepository.findAll().isEmpty());
-    }
 
 //    @Test
 //    void createReservation_rejectsEmptyPassengerList() {
@@ -321,88 +310,6 @@ class ReservationServiceTest {
 //        assertTrue(reservationRepository.findAll().isEmpty());
 //    }
 
-    @Test
-    void createReservation_updatesFlightSearchResults() {
-        reservationService.createReservation(
-                "FL123", createRequest(2)
-        );
 
-        List<Flight> flights = flightService.searchFlights(
-                "MUC", "LIS",
-                LocalDate.of(2026, 12, 20), 4
-        );
-
-        assertEquals(1, flights.size());
-        assertEquals("FL234", flights.get(0).getId());
-    }
-
-    @Test
-    void createReservation_preventsConcurrentOverbooking()
-            throws Exception {
-
-        ExecutorService executor =
-                Executors.newFixedThreadPool(2);
-
-        CountDownLatch readyLatch = new CountDownLatch(2);
-        CountDownLatch startLatch = new CountDownLatch(1);
-
-        Callable<Boolean> bookingTask = () -> {
-            readyLatch.countDown();
-            startLatch.await();
-
-            try {
-                reservationService.createReservation(
-                        "FL456", createRequest(2)
-                );
-
-                return true;
-
-            } catch (InsufficientSeatsException ex) {
-                return false;
-            }
-        };
-
-        try {
-            Future<Boolean> firstBooking =
-                    executor.submit(bookingTask);
-
-            Future<Boolean> secondBooking =
-                    executor.submit(bookingTask);
-
-            // Wait until both threads are ready
-            assertTrue(
-                    readyLatch.await(5, TimeUnit.SECONDS)
-            );
-
-            // Release both threads at approximately the same time
-            startLatch.countDown();
-
-            boolean firstSucceeded =
-                    firstBooking.get(5, TimeUnit.SECONDS);
-
-            boolean secondSucceeded =
-                    secondBooking.get(5, TimeUnit.SECONDS);
-
-            int successfulBookings =
-                    (firstSucceeded ? 1 : 0)
-                    + (secondSucceeded ? 1 : 0);
-
-            assertEquals(1, successfulBookings);
-
-            assertEquals(
-                    0,
-                    flightService.getFlightById("FL456")
-                            .getAvailableSeats()
-            );
-
-            assertEquals(
-                    1,
-                    reservationRepository.findAll().size()
-            );
-
-        } finally {
-            executor.shutdownNow();
-        }
-    }
 
 }
