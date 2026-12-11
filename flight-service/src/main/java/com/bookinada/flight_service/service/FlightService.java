@@ -26,12 +26,17 @@ public class FlightService {
             LocalDate departureDate,
             int numPassengers
     ) {
-        validateSearchParameters(
+        if (origin.equalsIgnoreCase(destination)) {
+            throw new InvalidRequestException(
+                    "Origin and destination must be different."
+            );
+        }
+       /* validateSearchParameters(
                 origin,
                 destination,
                 departureDate,
                 numPassengers
-        );
+        );*/
 
         return flightRepository.findAll()
                 .stream()
@@ -60,7 +65,7 @@ public class FlightService {
                 );
     }
 
-    private void validateSearchParameters(
+    /*private void validateSearchParameters(
             String origin,
             String destination,
             LocalDate departureDate,
@@ -96,5 +101,5 @@ public class FlightService {
                     "Number of passengers must be at least 1."
             );
         }
-    }
+    }*/
 }

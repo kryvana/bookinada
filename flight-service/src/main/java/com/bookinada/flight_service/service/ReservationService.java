@@ -41,7 +41,7 @@ public class ReservationService {
             String flightId,
             FlightReservationRequest request
     ) {
-        validateReservationRequest(request);
+        //validateReservationRequest(request);
 
         Flight flight = flightService.getFlightById(flightId);
 
@@ -87,7 +87,7 @@ public class ReservationService {
         return reservationRepository.save(reservation);
     }
 
-    private void validateReservationRequest(
+    /*private void validateReservationRequest(
             FlightReservationRequest request
     ) {
         if (request == null || request.passengers() == null) {
@@ -124,5 +124,5 @@ public class ReservationService {
                 );
             }
         }
-    }
+    }*/
 }

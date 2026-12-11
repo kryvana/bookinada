@@ -8,6 +8,9 @@ import com.bookinada.flight_service.dto.FlightReservationRequest;
 import com.bookinada.flight_service.service.FlightService;
 import com.bookinada.flight_service.service.ReservationService;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,12 +36,18 @@ public class FlightController {
 
     @GetMapping
     public List<Flight> searchFlights(
-            @RequestParam("origin") String origin,
-            @RequestParam("destination") String destination,
+            @RequestParam("origin")
+            @Pattern(regexp = "[a-zA-Z]{3}", message = "origin must be a three-letter airport code")
+            String origin,
+            @RequestParam("destination")
+            @Pattern(regexp = "[a-zA-Z]{3}", message = "destination must be a three-letter airport code")
+            String destination,
             @RequestParam("departureDate")
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate departureDate,
-            @RequestParam("numPassengers") int numPassengers
+            @RequestParam("numPassengers")
+            @Min(value = 1, message = "numPassengers must be at least 1")
+            int numPassengers
     ) {
         return flightService.searchFlights(
                 origin,
@@ -58,7 +67,7 @@ public class FlightController {
     @PostMapping("/{flightId}/reservations")
     public ResponseEntity<FlightReservation> createFlightReservation(
             @PathVariable("flightId") String flightId,
-            @RequestBody FlightReservationRequest request
+            @RequestBody @Valid FlightReservationRequest request
     ) {
         FlightReservation reservation =
                 reservationService.createReservation(

@@ -297,4 +297,32 @@ class FlightControllerTest {
                 .andExpect(jsonPath("$.code")
                         .value("INVALID_REQUEST"));
     }
+
+    @Test
+    void searchFlights_returns422ForInvalidAirportCode() throws Exception {
+        mockMvc.perform(get("/api/flights")
+                        .param("origin", "MUNICH")
+                        .param("destination", "LIS")
+                        .param("departureDate", "2026-12-20")
+                        .param("numPassengers", "1"))
+                .andExpect(status().is(422))
+                .andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void createReservation_invalidRequestDoesNotTakeSeats() throws Exception {
+        mockMvc.perform(post("/api/flights/FL123/reservations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"passengers": [
+                                    {"firstName": "Jane", "lastName": "Doe"},
+                                    {"firstName": "", "lastName": "Smith"}
+                                ]}
+                                """))
+                .andExpect(status().is(422));
+
+        mockMvc.perform(get("/api/flights/FL123"))
+                .andExpect(jsonPath("$.availableSeats").value(5));
+    }
+
 }
