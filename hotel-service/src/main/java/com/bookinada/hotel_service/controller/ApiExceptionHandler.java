@@ -40,4 +40,15 @@ public class ApiExceptionHandler {
         String message = "Invalid value '" + ex.getValue() + "' for parameter '" + ex.getName() + "'";
         return ResponseEntity.badRequest().body(new ErrorResponse("INVALID_REQUEST", message));
     }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<?> handleUnexpected(Exception ex) {
+        if (ex instanceof org.springframework.web.ErrorResponse springError) {
+            return ResponseEntity.status(springError.getStatusCode()).body(springError.getBody());
+        }
+
+        log.error("Unexpected exception", ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorResponse("INTERNAL_ERROR", "An unexpected error occurred."));
+    }
 }

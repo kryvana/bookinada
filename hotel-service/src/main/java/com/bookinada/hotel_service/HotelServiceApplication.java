@@ -15,6 +15,7 @@ public class HotelServiceApplication {
         SpringApplication.run(HotelServiceApplication.class, args);
     }
 
+    /*
     @Bean
     public CommandLineRunner commandLineRunner(ApplicationContext ctx) {
         return args -> {
@@ -29,5 +30,6 @@ public class HotelServiceApplication {
 
         };
     }
+     */
 
 }

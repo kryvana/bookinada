@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.UUID;
 
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -72,5 +73,29 @@ class HotelControllerTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
                 .andExpect(jsonPath("$.message").value("An unexpected error occurred."));
+    }
+
+    @Test
+    void unexpectedException_returns500WithGenericBody() throws Exception {
+        when(hotelService.getHotel(HOTEL_ID)).thenThrow(new IllegalStateException("internal detail"));
+
+        mockMvc.perform(get("/hotels/{hotelId}", HOTEL_ID))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
+                .andExpect(jsonPath("$.message").value("An unexpected error occurred."));
+    }
+
+    // Spring's own exceptions (unknown path, wrong HTTP method) must keep their status codes,
+    // even though the catch-all @ExceptionHandler(Exception.class) also matches them.
+    @Test
+    void unknownPath_returns404NotInternalError() throws Exception {
+        mockMvc.perform(get("/does-not-exist"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unsupportedHttpMethod_returns405NotInternalError() throws Exception {
+        mockMvc.perform(delete("/hotels/{hotelId}", HOTEL_ID))
+                .andExpect(status().isMethodNotAllowed());
     }
 }
