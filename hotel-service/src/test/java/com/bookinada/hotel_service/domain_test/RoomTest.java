@@ -8,6 +8,9 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
+import java.util.UUID;
+
+import static com.bookinada.hotel_service.domain_test.TestIds.id;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -19,7 +22,7 @@ class RoomTest {
     // ---- helpers ----------------------------------------------------------
 
     private static Room room() {
-        return new Room("R234", "HO789", "Double Deluxe", 2, PRICE);
+        return new Room(id("R234"), id("HO789"), "Double Deluxe", 2, PRICE);
     }
 
     private static DateRange range(int fromDay, int toDay) {
@@ -32,8 +35,8 @@ class RoomTest {
     void validRoom_isCreatedWithGivenValues() {
         Room room = room();
 
-        assertEquals("R234", room.getId());
-        assertEquals("HO789", room.getHotelId());
+        assertEquals(id("R234"), room.getId());
+        assertEquals(id("HO789"), room.getHotelId());
         assertEquals("Double Deluxe", room.getType());
         assertEquals(2, room.getCapacity());
         assertEquals(0, PRICE.compareTo(room.getPricePerNight()));
@@ -41,23 +44,19 @@ class RoomTest {
 
     @Test
     void capacityOfOne_isValid() {
-        assertDoesNotThrow(() -> new Room("R1", "HO789", "Single", 1, PRICE));
+        assertDoesNotThrow(() -> new Room(id("R1"), id("HO789"), "Single", 1, PRICE));
     }
 
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {" ", "\t"})
-    void blankId_throws(String id) {
+    @Test
+    void nullId_throws() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Room(id, "HO789", "Double", 2, PRICE));
+                () -> new Room(null, id("HO789"), "Double", 2, PRICE));
     }
 
-    @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {" ", "\t"})
-    void blankHotelId_throws(String hotelId) {
+    @Test
+    void nullHotelId_throws() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Room("R234", hotelId, "Double", 2, PRICE));
+                () -> new Room(id("R234"), null, "Double", 2, PRICE));
     }
 
     @ParameterizedTest
@@ -65,27 +64,27 @@ class RoomTest {
     @ValueSource(strings = {" ", "\t"})
     void blankType_throws(String type) {
         assertThrows(IllegalArgumentException.class,
-                () -> new Room("R234", "HO789", type, 2, PRICE));
+                () -> new Room(id("R234"), id("HO789"), type, 2, PRICE));
     }
 
     @ParameterizedTest
     @ValueSource(ints = {0, -1, -10})
     void capacityBelowOne_throws(int capacity) {
         assertThrows(IllegalArgumentException.class,
-                () -> new Room("R234", "HO789", "Double", capacity, PRICE));
+                () -> new Room(id("R234"), id("HO789"), "Double", capacity, PRICE));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"0", "0.00", "-1", "-0.01"})
     void nonPositivePrice_throws(String price) {
         assertThrows(IllegalArgumentException.class,
-                () -> new Room("R234", "HO789", "Double", 2, new BigDecimal(price)));
+                () -> new Room(id("R234"), id("HO789"), "Double", 2, new BigDecimal(price)));
     }
 
     @Test
     void nullPrice_throws() {
         assertThrows(IllegalArgumentException.class,
-                () -> new Room("R234", "HO789", "Double", 2, null));
+                () -> new Room(id("R234"), id("HO789"), "Double", 2, null));
     }
 
     // ---- canAccommodate ---------------------------------------------------
@@ -129,26 +128,18 @@ class RoomTest {
     // ---- equality (entity: identity = id) ---------------------------------
 
     @Test
-    void equals_sameIdAndHotel_isTrueEvenIfOtherFieldsDiffer() {
-        Room a = new Room("R234", "HO789", "Double", 2, PRICE);
-        Room b = new Room("R234", "HO789", "Suite", 4, new BigDecimal("300.00"));
+    void equals_sameId_isTrueEvenIfOtherFieldsDiffer() {
+        Room a = new Room(id("R234"), id("HO789"), "Double", 2, PRICE);
+        Room b = new Room(id("R234"), id("HO789"), "Suite", 4, new BigDecimal("300.00"));
 
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
     }
 
     @Test
-    void equals_sameIdInDifferentHotel_isFalse() {
-        Room a = new Room("R234", "HO789", "Double", 2, PRICE);
-        Room b = new Room("R234", "HO111", "Double", 2, PRICE);
-
-        assertNotEquals(a, b);
-    }
-
-    @Test
     void equals_differentId_isFalseEvenIfOtherFieldsMatch() {
-        Room a = new Room("R234", "HO789", "Double", 2, PRICE);
-        Room b = new Room("R235", "HO789", "Double", 2, PRICE);
+        Room a = new Room(id("R234"), id("HO789"), "Double", 2, PRICE);
+        Room b = new Room(id("R235"), id("HO789"), "Double", 2, PRICE);
 
         assertNotEquals(a, b);
     }
@@ -158,6 +149,6 @@ class RoomTest {
         Room room = room();
 
         assertNotEquals(null, room);
-        assertNotEquals("R234", room);
+        assertNotEquals(id("R234"), room);
     }
 }

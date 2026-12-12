@@ -4,20 +4,21 @@ import com.bookinada.hotel_service.domain.exceptions.InvalidRequestException;
 
 import java.math.BigDecimal;
 import java.util.Objects;
+import java.util.UUID;
 
 public class Room {
-    private final String id;
-    private final String hotelId;
+    private final UUID id;
+    private final UUID hotelId;
     private final String type;
     private final int capacity;
     private final BigDecimal pricePerNight;
 
-    public Room(String id, String hotelId, String type, int capacity, BigDecimal pricePerNight) {
-        if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException("Room ID must not be blank");
+    public Room(UUID id, UUID hotelId, String type, int capacity, BigDecimal pricePerNight) {
+        if (id == null) {
+            throw new IllegalArgumentException("Room ID must not be null");
         }
-        if (hotelId == null || hotelId.isBlank()) {
-            throw new IllegalArgumentException("Hotel ID must not be blank");
+        if (hotelId == null) {
+            throw new IllegalArgumentException("Hotel ID must not be null");
         }
         if (type == null || type.isBlank()) {
             throw new IllegalArgumentException("Room type must not be blank");
@@ -50,19 +51,19 @@ public class Room {
 
     @Override
     public boolean equals(Object o) {
-        return this == o || (o instanceof Room other && id.equals(other.id) && hotelId.equals(other.hotelId));
+        return this == o || (o instanceof Room other && id.equals(other.id));
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(hotelId, id);
+        return id.hashCode();
     }
 
-    public String getId() {
+    public UUID getId() {
         return id;
     }
 
-    public String getHotelId() {
+    public UUID getHotelId() {
         return hotelId;
     }
 

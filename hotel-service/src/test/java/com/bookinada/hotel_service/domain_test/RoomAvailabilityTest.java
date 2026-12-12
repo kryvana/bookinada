@@ -8,6 +8,9 @@ import com.bookinada.hotel_service.domain.RoomAvailability;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.UUID;
+
+import static com.bookinada.hotel_service.domain_test.TestIds.id;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -17,8 +20,8 @@ class RoomAvailabilityTest {
 
     private static final GuestDetails GUEST = new GuestDetails("Jane", "Doe");
 
-    private final Room doubleRoom = new Room("R234", "HO789", "Double Deluxe", 2, new BigDecimal("120.00"));
-    private final Room single = new Room("R235", "HO789", "Single", 1, new BigDecimal("80.00"));
+    private final Room doubleRoom = new Room(id("R234"), id("HO789"), "Double Deluxe", 2, new BigDecimal("120.00"));
+    private final Room single = new Room(id("R235"), id("HO789"), "Single", 1, new BigDecimal("80.00"));
     private final DateRange stay = range(20, 23);
 
     private static DateRange range(int fromDay, int toDay) {
@@ -26,7 +29,7 @@ class RoomAvailabilityTest {
     }
 
     private static Reservation booking(Room room, DateRange stay) {
-        return Reservation.create("RE-" + room.getId() + "-" + stay.checkIn(), room, stay, 1, GUEST);
+        return Reservation.create(UUID.randomUUID(), room, stay, 1, GUEST);
     }
 
     // ---------- isFree ----------
@@ -51,13 +54,6 @@ class RoomAvailabilityTest {
     @Test
     void isFree_overlappingReservationForOtherRoom_isTrue() {
         assertTrue(RoomAvailability.isFree(doubleRoom, stay, List.of(booking(single, stay))));
-    }
-
-    @Test
-    void isFree_overlappingReservationForSameRoomIdInOtherHotel_isTrue() {
-        Room sameIdOtherHotel = new Room("R234", "HO111", "Double", 2, new BigDecimal("100.00"));
-
-        assertTrue(RoomAvailability.isFree(doubleRoom, stay, List.of(booking(sameIdOtherHotel, stay))));
     }
 
     // ---------- freeRooms ----------

@@ -183,7 +183,7 @@ paths:
           description: Reservation created
           headers:
             Location:
-              description: URL of the newly created reservation (e.g. /api/reservations/RE457).
+              description: URL of the newly created reservation (e.g. /api/reservations/c7d9e1f3-5a2b-4c6d-9e8f-0a1b2c3d4e5f).
               schema:
                 type: string
           content:
@@ -247,21 +247,24 @@ components:
       required: true
       schema:
         type: string
-      example: HO789
+        format: uuid
+      example: 3f2b8c1e-7a4d-4e9b-9c21-5d8e6f0a1b23
     RoomId:
       name: roomId
       in: path
       required: true
       schema:
         type: string
-      example: R234
+        format: uuid
+      example: 8a1c4e2f-3b6d-4f7a-8e90-1c2d3e4f5a6b
     ReservationId:
       name: reservationId
       in: path
       required: true
       schema:
         type: string
-      example: RE457
+        format: uuid
+      example: c7d9e1f3-5a2b-4c6d-9e8f-0a1b2c3d4e5f
 
   schemas:
     Hotel:
@@ -270,7 +273,8 @@ components:
       properties:
         id:
           type: string
-          example: HO789
+          format: uuid
+          example: 3f2b8c1e-7a4d-4e9b-9c21-5d8e6f0a1b23
         name:
           type: string
           example: Hotel Avenida
@@ -284,10 +288,12 @@ components:
       properties:
         id:
           type: string
-          example: R234
+          format: uuid
+          example: 8a1c4e2f-3b6d-4f7a-8e90-1c2d3e4f5a6b
         hotelId:
           type: string
-          example: HO789
+          format: uuid
+          example: 3f2b8c1e-7a4d-4e9b-9c21-5d8e6f0a1b23
         type:
           type: string
           example: Double Deluxe
@@ -338,13 +344,16 @@ components:
       properties:
         reservationId:
           type: string
-          example: RE457
+          format: uuid
+          example: c7d9e1f3-5a2b-4c6d-9e8f-0a1b2c3d4e5f
         hotelId:
           type: string
-          example: HO789
+          format: uuid
+          example: 3f2b8c1e-7a4d-4e9b-9c21-5d8e6f0a1b23
         roomId:
           type: string
-          example: R234
+          format: uuid
+          example: 8a1c4e2f-3b6d-4f7a-8e90-1c2d3e4f5a6b
         checkIn:
           type: string
           format: date

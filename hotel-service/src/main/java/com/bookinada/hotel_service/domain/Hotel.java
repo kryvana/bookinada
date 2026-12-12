@@ -1,14 +1,16 @@
 package com.bookinada.hotel_service.domain;
 
+import java.util.UUID;
+
 public class Hotel {
 
-    private final String id;
+    private final UUID id;
     private final String name;
     private final String location;
 
-    public Hotel(String id, String name, String location) {
-        if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException("Hotel ID must not be blank");
+    public Hotel(UUID id, String name, String location) {
+        if (id == null) {
+            throw new IllegalArgumentException("Hotel ID must not be null");
         }
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Hotel name must not be blank");
@@ -32,7 +34,7 @@ public class Hotel {
         return id.hashCode();
     }
 
-    public String getId() {
+    public UUID getId() {
         return id;
     }
 

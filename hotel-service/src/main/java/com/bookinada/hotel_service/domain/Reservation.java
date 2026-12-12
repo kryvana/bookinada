@@ -4,25 +4,26 @@ import com.bookinada.hotel_service.domain.exceptions.CapacityExceededException;
 import com.bookinada.hotel_service.domain.exceptions.InvalidRequestException;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 public class Reservation {
-    private final String id;
-    private final String hotelId;
-    private final String roomId;
+    private final UUID id;
+    private final UUID hotelId;
+    private final UUID roomId;
     private final DateRange stay;
     private final int numberOfGuests;
     private final GuestDetails guestDetails;
     private final BigDecimal totalPrice;
 
-    private Reservation(String id, String hotelId, String roomId, DateRange stay, GuestDetails guestDetails, int numberOfGuests, BigDecimal totalPrice) {
-        if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException("Reservation ID must not be blank");
+    private Reservation(UUID id, UUID hotelId, UUID roomId, DateRange stay, GuestDetails guestDetails, int numberOfGuests, BigDecimal totalPrice) {
+        if (id == null) {
+            throw new IllegalArgumentException("Reservation ID must not be null");
         }
-        if (hotelId == null || hotelId.isBlank()) {
-            throw new IllegalArgumentException("Hotel ID must not be blank");
+        if (hotelId == null) {
+            throw new IllegalArgumentException("Hotel ID must not be null");
         }
-        if (roomId == null || roomId.isBlank()) {
-            throw new IllegalArgumentException("Room ID must not be blank");
+        if (roomId == null) {
+            throw new IllegalArgumentException("Room ID must not be null");
         }
         if (stay == null) {
             throw new IllegalArgumentException("Stay must not be null");
@@ -45,7 +46,7 @@ public class Reservation {
         this.totalPrice = totalPrice;
     }
 
-    public static Reservation create(String id, Room room, DateRange stay, int numGuests, GuestDetails guest) {
+    public static Reservation create(UUID id, Room room, DateRange stay, int numGuests, GuestDetails guest) {
         if (room == null) {
             throw new IllegalArgumentException("Room must not be null");
         }
@@ -73,18 +74,18 @@ public class Reservation {
     }
 
     public boolean isForRoom(Room room) {
-        return roomId.equals(room.getId()) && hotelId.equals(room.getHotelId());
+        return roomId.equals(room.getId());
     }
 
-    public String getId() {
+    public UUID getId() {
         return id;
     }
 
-    public String getHotelId() {
+    public UUID getHotelId() {
         return hotelId;
     }
 
-    public String getRoomId() {
+    public UUID getRoomId() {
         return roomId;
     }
 
