@@ -1,4 +1,4 @@
 package com.bookinada.hotel_service.repository;
 
-public class Placeholder {
+public interface ReservationRepository {
 }
