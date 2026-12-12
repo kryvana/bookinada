@@ -1,0 +1,22 @@
+info:
+  name: get hotel - found
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:8080/api/hotels/0f8c1a2b-0000-4000-8000-000000000001
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
