@@ -1,14 +1,24 @@
 package com.bookinada.hotel_service.controller;
 
+import com.bookinada.hotel_service.service.HotelService;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
 
 @RestController
 public class HotelController {
 
-    @GetMapping("/")
-    public String index() {
-        return "This is a Hotel Service";
+    private final HotelService hotelService;
+
+    public HotelController(HotelService hotelService) {
+        this.hotelService = hotelService;
+    }
+
+    @GetMapping("/hotels/{hotelId}")
+    public HotelResponse getHotel(@PathVariable UUID hotelId) {
+        return HotelResponse.from(hotelService.getHotel(hotelId));
     }
 
 }
