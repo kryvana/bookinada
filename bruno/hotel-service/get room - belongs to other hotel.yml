@@ -1,0 +1,16 @@
+info:
+  name: get room - belongs to other hotel
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: http://localhost:8080/api/hotels/0f8c1a2b-0000-4000-8000-000000000001/rooms/8a1c4e2f-3b6d-4f7a-8e90-1c2d3e4f5a6b
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
