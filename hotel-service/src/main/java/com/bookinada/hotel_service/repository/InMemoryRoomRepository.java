@@ -4,10 +4,8 @@ import com.bookinada.hotel_service.domain.Room;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.*;
 
@@ -58,5 +56,10 @@ public class InMemoryRoomRepository implements RoomRepository {
     @Override
     public Optional<Room> findById(UUID id) {
         return Optional.ofNullable(rooms.get(id));
+    }
+
+    @Override
+    public List<Room> findByHotelId(UUID hotelId) {
+        return rooms.values().stream().filter(room -> room.getHotelId().equals(hotelId)).collect(Collectors.toList());
     }
 }

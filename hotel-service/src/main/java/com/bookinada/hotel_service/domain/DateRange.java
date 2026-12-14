@@ -27,4 +27,11 @@ public record DateRange(LocalDate checkIn, LocalDate checkOut) {
     public boolean overlaps(DateRange other) {
         return checkIn.isBefore(other.checkOut) && other.checkIn.isBefore(checkOut);
     }
+
+    public static DateRange toStay(LocalDate checkIn, LocalDate checkOut) {
+        if (checkIn == null && checkOut == null) {
+            return null;
+        }
+        return new DateRange(checkIn, checkOut);
+    }
 }

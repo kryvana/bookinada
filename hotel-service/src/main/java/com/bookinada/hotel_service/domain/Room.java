@@ -1,7 +1,5 @@
 package com.bookinada.hotel_service.domain;
 
-import com.bookinada.hotel_service.domain.exceptions.InvalidRequestException;
-
 import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.UUID;
@@ -38,9 +36,6 @@ public class Room {
     }
 
     public boolean canAccommodate(int numGuests) {
-        if (numGuests < 1) {
-            throw new InvalidRequestException("Number of guests must be greater than 0");
-        }
         return numGuests <= capacity;
     }
 

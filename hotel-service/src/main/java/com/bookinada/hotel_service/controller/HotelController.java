@@ -20,10 +20,4 @@ public class HotelController {
     public HotelResponse getHotel(@PathVariable UUID hotelId) {
         return HotelResponse.from(hotelService.getHotel(hotelId));
     }
-
-    @GetMapping("/hotels/{hotelId}/rooms/{roomId}")
-    public RoomResponse getRoom(@PathVariable UUID hotelId, @PathVariable UUID roomId) {
-        return RoomResponse.from(hotelService.getRoom(hotelId, roomId));
-    }
-
 }
