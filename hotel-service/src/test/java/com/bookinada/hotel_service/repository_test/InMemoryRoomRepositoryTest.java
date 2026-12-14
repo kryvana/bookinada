@@ -14,7 +14,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.LISBON_AVENIDA_HOTEL;
-import static com.bookinada.hotel_service.repository.InMemoryRoomRepository.AVENIDA_DOUBLE_DELUXE;
+import static com.bookinada.hotel_service.repository.InMemoryRoomRepository.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class InMemoryRoomRepositoryTest {
@@ -62,5 +62,18 @@ class InMemoryRoomRepositoryTest {
             ids[i] = (UUID) fields.get(i).get(null);
         }
         return List.of(ids);
+    }
+
+    @Test
+    void findByHotel_returnsExactlyThatHotelsRooms() {
+        List<UUID> ids = rooms.findByHotelId(LISBON_AVENIDA_HOTEL).stream().map(Room::getId).toList();
+
+        assertEquals(3, ids.size());
+        assertTrue(ids.containsAll(List.of(AVENIDA_DOUBLE_DELUXE, AVENIDA_SINGLE, AVENIDA_FAMILY)));
+    }
+
+    @Test
+    void findByHotel_unknownHotel_isEmpty() {
+        assertTrue(rooms.findByHotelId(UUID.randomUUID()).isEmpty());
     }
 }

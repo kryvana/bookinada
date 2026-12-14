@@ -47,4 +47,29 @@ public class DateRangeTest {
         var range4 = new DateRange(LocalDate.of(2026, 12, 22), LocalDate.of(2026, 12, 25));
         assertTrue(range3.overlaps(range4));
     }
+
+    // ---------- toStay: optional checkIn/checkOut query parameters ----------
+
+    @Test
+    void toStay_bothNull_isNullMeaningNoFilter() {
+        assertNull(DateRange.toStay(null, null));
+    }
+
+    @Test
+    void toStay_bothSet_isTheRange() {
+        assertEquals(new DateRange(LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 23)),
+                DateRange.toStay(LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 23)));
+    }
+
+    @Test
+    void toStay_onlyOneSet_throwsInvalidRequest() {
+        assertThrows(InvalidRequestException.class, () -> DateRange.toStay(LocalDate.of(2026, 12, 20), null));
+        assertThrows(InvalidRequestException.class, () -> DateRange.toStay(null, LocalDate.of(2026, 12, 23)));
+    }
+
+    @Test
+    void toStay_wrongOrder_throwsInvalidDates() {
+        assertThrows(InvalidDateRangeException.class,
+                () -> DateRange.toStay(LocalDate.of(2026, 12, 23), LocalDate.of(2026, 12, 20)));
+    }
 }

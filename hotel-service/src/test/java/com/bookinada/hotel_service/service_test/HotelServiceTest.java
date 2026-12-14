@@ -1,10 +1,14 @@
 package com.bookinada.hotel_service.service_test;
 
+import com.bookinada.hotel_service.domain.DateRange;
+import com.bookinada.hotel_service.domain.GuestDetails;
 import com.bookinada.hotel_service.domain.Hotel;
+import com.bookinada.hotel_service.domain.Reservation;
 import com.bookinada.hotel_service.domain.Room;
 import com.bookinada.hotel_service.domain.exceptions.HotelNotFoundException;
 import com.bookinada.hotel_service.domain.exceptions.RoomNotFoundException;
 import com.bookinada.hotel_service.repository.HotelRepository;
+import com.bookinada.hotel_service.repository.ReservationRepository;
 import com.bookinada.hotel_service.repository.RoomRepository;
 import com.bookinada.hotel_service.service.HotelService;
 import org.junit.jupiter.api.Test;
@@ -14,6 +18,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,6 +38,9 @@ class HotelServiceTest {
 
     @Mock
     private RoomRepository roomRepository;
+
+    @Mock
+    private ReservationRepository reservationRepository;
 
     @InjectMocks
     private HotelService hotelService;
@@ -114,5 +123,96 @@ class HotelServiceTest {
         when(roomRepository.findById(ROOM_ID)).thenReturn(Optional.of(roomOf(OTHER_HOTEL_ID)));
 
         assertThrows(RoomNotFoundException.class, () -> hotelService.getRoom(HOTEL_ID, ROOM_ID));
+    }
+
+    // ---------- getRooms(hotelId, stay, numGuests) ----------
+
+    private static final UUID SINGLE_ID = UUID.fromString("1a2b3c4d-0000-4000-8000-000000000002");
+    private static final UUID FAMILY_ID = UUID.fromString("1a2b3c4d-0000-4000-8000-000000000003");
+
+    private final Room doubleRoom = new Room(ROOM_ID, HOTEL_ID, "Double Deluxe", 2, new BigDecimal("120.00"));
+    private final Room single = new Room(SINGLE_ID, HOTEL_ID, "Single", 1, new BigDecimal("80.00"));
+    private final Room family = new Room(FAMILY_ID, HOTEL_ID, "Family Room", 4, new BigDecimal("210.00"));
+
+    private static DateRange dec(int fromDay, int toDay) {
+        return new DateRange(LocalDate.of(2026, 12, fromDay), LocalDate.of(2026, 12, toDay));
+    }
+
+    private static Reservation booking(Room room, DateRange stay) {
+        return Reservation.create(UUID.randomUUID(), room, stay, 1, new GuestDetails("Jane", "Doe"));
+    }
+
+    /** Repositories may hand out immutable lists (List.of), so the service must not modify them. */
+    private void hotelWithRooms() {
+        hotelExists();
+        when(roomRepository.findByHotelId(HOTEL_ID)).thenReturn(List.of(doubleRoom, single, family));
+    }
+
+    @Test
+    void getRooms_noFilters_returnsAllRoomsOfTheHotel() {
+        hotelWithRooms();
+
+        List<Room> result = hotelService.getRooms(HOTEL_ID, null, null);
+
+        assertEquals(List.of(doubleRoom, single, family), result);
+    }
+
+    @Test
+    void getRooms_unknownHotel_throwsHotelNotFoundWithoutLoadingRooms() {
+        when(hotelRepository.findById(HOTEL_ID)).thenReturn(Optional.empty());
+
+        assertThrows(HotelNotFoundException.class, () -> hotelService.getRooms(HOTEL_ID, null, null));
+        verifyNoInteractions(roomRepository, reservationRepository);
+    }
+
+    @Test
+    void getRooms_hotelWithoutRooms_returnsEmptyListNotError() {
+        // Contract: "200 (empty array if no rooms match)", so no exception here.
+        hotelExists();
+        when(roomRepository.findByHotelId(HOTEL_ID)).thenReturn(List.of());
+
+        assertEquals(List.of(), hotelService.getRooms(HOTEL_ID, null, null));
+    }
+
+    @Test
+    void getRooms_numGuests_keepsOnlyRoomsWithEnoughCapacity() {
+        hotelWithRooms();
+
+        assertEquals(List.of(doubleRoom, family), hotelService.getRooms(HOTEL_ID, null, 2));
+    }
+
+    @Test
+    void getRooms_numGuestsAboveEveryCapacity_returnsEmptyList() {
+        hotelWithRooms();
+
+        assertEquals(List.of(), hotelService.getRooms(HOTEL_ID, null, 5));
+    }
+
+    @Test
+    void getRooms_stay_excludesRoomWithOverlappingReservation() {
+        hotelWithRooms();
+        when(reservationRepository.findByHotelId(HOTEL_ID)).thenReturn(List.of(booking(doubleRoom, dec(22, 25))));
+
+        assertEquals(List.of(single, family), hotelService.getRooms(HOTEL_ID, dec(20, 23), null));
+    }
+
+    @Test
+    void getRooms_stay_keepsRoomBookedBackToBack() {
+        // checkOut is exclusive: a stay ending on the 20th does not block a stay starting on the 20th.
+        hotelWithRooms();
+        when(reservationRepository.findByHotelId(HOTEL_ID)).thenReturn(List.of(
+                booking(doubleRoom, dec(18, 20)),
+                booking(doubleRoom, dec(23, 25))));
+
+        assertEquals(List.of(doubleRoom, single, family), hotelService.getRooms(HOTEL_ID, dec(20, 23), null));
+    }
+
+    @Test
+    void getRooms_stayAndNumGuests_appliesBothFilters() {
+        hotelWithRooms();
+        when(reservationRepository.findByHotelId(HOTEL_ID)).thenReturn(List.of(booking(family, dec(21, 22))));
+
+        // single is too small, family is booked -> only the double room is left
+        assertEquals(List.of(doubleRoom), hotelService.getRooms(HOTEL_ID, dec(20, 23), 2));
     }
 }

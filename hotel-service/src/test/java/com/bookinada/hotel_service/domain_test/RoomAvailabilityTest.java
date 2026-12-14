@@ -55,33 +55,4 @@ class RoomAvailabilityTest {
     void isFree_overlappingReservationForOtherRoom_isTrue() {
         assertTrue(RoomAvailability.isFree(doubleRoom, stay, List.of(booking(single, stay))));
     }
-
-    // ---------- freeRooms ----------
-
-    @Test
-    void freeRooms_noReservations_returnsAllRoomsThatFit() {
-        assertEquals(List.of(doubleRoom, single),
-                RoomAvailability.freeRooms(List.of(doubleRoom, single), stay, 1, List.of()));
-    }
-
-    @Test
-    void freeRooms_oneRoomBooked_returnsTheOtherRoom() {
-        var existing = List.of(booking(single, stay));
-
-        assertEquals(List.of(doubleRoom),
-                RoomAvailability.freeRooms(List.of(doubleRoom, single), stay, 1, existing));
-    }
-
-    @Test
-    void freeRooms_roomTooSmall_isExcluded() {
-        assertEquals(List.of(doubleRoom),
-                RoomAvailability.freeRooms(List.of(doubleRoom, single), stay, 2, List.of()));
-    }
-
-    @Test
-    void freeRooms_allBookedOrTooSmall_isEmpty() {
-        var existing = List.of(booking(doubleRoom, range(21, 22)));
-
-        assertTrue(RoomAvailability.freeRooms(List.of(doubleRoom, single), stay, 2, existing).isEmpty());
-    }
 }
