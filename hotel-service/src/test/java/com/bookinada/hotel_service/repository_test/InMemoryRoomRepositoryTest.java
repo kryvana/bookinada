@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.LISBON_AVENIDA_HOTEL;
+import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.*;
 import static com.bookinada.hotel_service.repository.InMemoryRoomRepository.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -75,5 +75,20 @@ class InMemoryRoomRepositoryTest {
     @Test
     void findByHotel_unknownHotel_isEmpty() {
         assertTrue(rooms.findByHotelId(UUID.randomUUID()).isEmpty());
+    }
+
+    @Test
+    void findByHotelIdsAndCapacity_returnsFittingRoomsOfAllGivenHotelsOnly() {
+        List<UUID> ids = rooms.findByHotelIdsAndCapacity(List.of(LISBON_AVENIDA_HOTEL, LISBON_ALFAMA_HOTEL), 2)
+                .stream().map(Room::getId).toList();
+
+        // Avenida Single (1) is too small; London rooms are not asked for.
+        assertEquals(3, ids.size());
+        assertTrue(ids.containsAll(List.of(AVENIDA_DOUBLE_DELUXE, AVENIDA_FAMILY, ALFAMA_DOUBLE)));
+    }
+
+    @Test
+    void findByHotelIdsAndCapacity_noHotels_isEmpty() {
+        assertTrue(rooms.findByHotelIdsAndCapacity(List.of(), 1).isEmpty());
     }
 }
