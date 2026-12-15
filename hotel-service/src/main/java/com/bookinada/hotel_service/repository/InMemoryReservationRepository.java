@@ -1,5 +1,6 @@
 package com.bookinada.hotel_service.repository;
 
+import com.bookinada.hotel_service.domain.DateRange;
 import com.bookinada.hotel_service.domain.Reservation;
 import org.springframework.stereotype.Repository;
 
@@ -31,6 +32,13 @@ public class InMemoryReservationRepository implements ReservationRepository {
     public List<Reservation> findByRoomId(UUID roomId) {
         return reservations.values().stream()
                 .filter(reservation -> reservation.getRoomId().equals(roomId))
+                .toList();
+    }
+
+    @Override
+    public List<Reservation> findOverlapping(List<UUID> roomIds, DateRange stay) {
+        return reservations.values().stream()
+                .filter(reservation -> roomIds.contains(reservation.getRoomId()) && reservation.overlaps(stay))
                 .toList();
     }
 }

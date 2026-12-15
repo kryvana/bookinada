@@ -3,10 +3,7 @@ package com.bookinada.hotel_service.repository;
 import com.bookinada.hotel_service.domain.Hotel;
 import org.springframework.stereotype.Repository;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Repository
 public class InMemoryHotelRepository implements HotelRepository {
@@ -36,5 +33,15 @@ public class InMemoryHotelRepository implements HotelRepository {
     @Override
     public Optional<Hotel> findById(UUID id) {
         return Optional.ofNullable(hotels.get(id));
+    }
+
+    @Override
+    public List<Hotel> findAll() {
+        return hotels.values().stream().toList();
+    }
+
+    @Override
+    public List<Hotel> findByLocation(String location) {
+        return hotels.values().stream().filter(hotel -> hotel.getLocation().equalsIgnoreCase(location)).toList();
     }
 }

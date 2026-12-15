@@ -13,7 +13,9 @@ import com.bookinada.hotel_service.repository.RoomRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class HotelService {
@@ -48,6 +50,27 @@ public class HotelService {
         return roomRepository.findByHotelId(hotelId).stream()
                 .filter(room -> numGuests == null || room.canAccommodate(numGuests))
                 .filter(room -> stay == null || RoomAvailability.isFree(room, stay, reservations))
+                .toList();
+    }
+
+    public List<Hotel> getAvailableHotels(String location, DateRange stay, Integer numGuests) {
+        List<Hotel> hotels = hotelRepository.findByLocation(location.trim());
+        List<UUID> hotelIds = hotels.stream().map(Hotel::getId).toList();
+
+        List<Room> rooms = roomRepository.findByHotelIdsAndCapacity(hotelIds, numGuests);
+        List<UUID> roomIds = rooms.stream().map(Room::getId).toList();
+
+        Set<UUID> overlappingRoomIds = reservationRepository.findOverlapping(roomIds, stay).stream()
+                .map(Reservation::getRoomId)
+                .collect(Collectors.toSet());
+
+        Set<UUID> hotelIdsWithFreeRoom = rooms.stream()
+                .filter(room -> !overlappingRoomIds.contains(room.getId()))
+                .map(Room::getHotelId)
+                .collect(Collectors.toSet());
+
+        return hotels.stream()
+                .filter(hotel -> hotelIdsWithFreeRoom.contains(hotel.getId()))
                 .toList();
     }
 }

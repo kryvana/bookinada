@@ -5,7 +5,6 @@ import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.*;
 
@@ -60,6 +59,13 @@ public class InMemoryRoomRepository implements RoomRepository {
 
     @Override
     public List<Room> findByHotelId(UUID hotelId) {
-        return rooms.values().stream().filter(room -> room.getHotelId().equals(hotelId)).collect(Collectors.toList());
+        return rooms.values().stream().filter(room -> room.getHotelId().equals(hotelId)).toList();
+    }
+
+    @Override
+    public List<Room> findByHotelIdsAndCapacity(Collection<UUID> hotelIds, int numGuests) {
+        return rooms.values().stream()
+                .filter(room -> hotelIds.contains(room.getHotelId()) && room.canAccommodate(numGuests))
+                .toList();
     }
 }
