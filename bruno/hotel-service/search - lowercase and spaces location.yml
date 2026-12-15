@@ -1,0 +1,16 @@
+info:
+  name: search - lowercase and spaces location
+  type: http
+  seq: 21
+
+http:
+  method: GET
+  url: http://localhost:8080/api/hotels?location=%20london%20&checkIn=2026-12-24&checkOut=2026-12-27&numGuests=3
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
