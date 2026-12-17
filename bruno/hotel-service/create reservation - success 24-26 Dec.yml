@@ -17,6 +17,21 @@ http:
       }
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: '201'
+    - expression: res.headers.location
+      operator: startsWith
+      value: '"/api/reservations/"'
+    - expression: res.body.reservationId
+      operator: isString
+      value: ''
+    - expression: res.body.totalPrice
+      operator: eq
+      value: '240.0'
+
 settings:
   encodeUrl: true
   timeout: 0

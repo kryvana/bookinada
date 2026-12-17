@@ -8,6 +8,18 @@ http:
   url: http://localhost:8080/api/hotels/3f2b8c1e-7a4d-4e9b-9c21-5d8e6f0a1b23/rooms?numGuests=9
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: '200'
+    - expression: res.body
+      operator: isArray
+      value: ''
+    - expression: res.body
+      operator: length
+      value: '0'
+
 settings:
   encodeUrl: true
   timeout: 0

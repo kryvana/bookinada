@@ -8,6 +8,15 @@ http:
   url: http://localhost:8080/api/hotels/0f8c1a2b-0000-4000-8000-000000000001/rooms/8a1c4e2f-3b6d-4f7a-8e90-1c2d3e4f5a6b
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: '404'
+    - expression: res.body.code
+      operator: eq
+      value: '"ROOM_NOT_FOUND"'
+
 settings:
   encodeUrl: true
   timeout: 0

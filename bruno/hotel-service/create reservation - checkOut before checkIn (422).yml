@@ -17,6 +17,15 @@ http:
       }
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: '422'
+    - expression: res.body.code
+      operator: eq
+      value: '"INVALID_DATES"'
+
 settings:
   encodeUrl: true
   timeout: 0

@@ -24,6 +24,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -191,26 +193,36 @@ class HotelServiceTest {
     @Test
     void getRooms_stay_excludesRoomWithOverlappingReservation() {
         hotelWithRooms();
-        when(reservationRepository.findByHotelId(HOTEL_ID)).thenReturn(List.of(booking(doubleRoom, dec(22, 25))));
+        when(reservationRepository.findOverlapping(List.of(ROOM_ID, SINGLE_ID, FAMILY_ID), dec(20, 23)))
+                .thenReturn(List.of(booking(doubleRoom, dec(22, 25))));
 
         assertEquals(List.of(single, family), hotelService.getRooms(HOTEL_ID, dec(20, 23), null));
     }
 
     @Test
-    void getRooms_stay_keepsRoomBookedBackToBack() {
-        // checkOut is exclusive: a stay ending on the 20th does not block a stay starting on the 20th.
+    void getRooms_stayWithoutOverlaps_keepsAllRooms() {
+        // Whether a booking overlaps (e.g. back-to-back stays) is decided by findOverlapping: see InMemoryReservationRepositoryTest.
         hotelWithRooms();
-        when(reservationRepository.findByHotelId(HOTEL_ID)).thenReturn(List.of(
-                booking(doubleRoom, dec(18, 20)),
-                booking(doubleRoom, dec(23, 25))));
+        when(reservationRepository.findOverlapping(any(), eq(dec(20, 23)))).thenReturn(List.of());
 
         assertEquals(List.of(doubleRoom, single, family), hotelService.getRooms(HOTEL_ID, dec(20, 23), null));
     }
 
     @Test
+    void getRooms_withoutStay_doesNotQueryReservations() {
+        hotelWithRooms();
+
+        hotelService.getRooms(HOTEL_ID, null, 2);
+
+        verifyNoInteractions(reservationRepository);
+    }
+
+    @Test
     void getRooms_stayAndNumGuests_appliesBothFilters() {
         hotelWithRooms();
-        when(reservationRepository.findByHotelId(HOTEL_ID)).thenReturn(List.of(booking(family, dec(21, 22))));
+        // Only rooms that fit 2 guests are checked for availability.
+        when(reservationRepository.findOverlapping(List.of(ROOM_ID, FAMILY_ID), dec(20, 23)))
+                .thenReturn(List.of(booking(family, dec(21, 22))));
 
         // single is too small, family is booked -> only the double room is left
         assertEquals(List.of(doubleRoom), hotelService.getRooms(HOTEL_ID, dec(20, 23), 2));

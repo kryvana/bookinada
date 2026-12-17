@@ -8,6 +8,18 @@ http:
   url: http://localhost:8080/api/hotels/3f2b8c1e-7a4d-4e9b-9c21-5d8e6f0a1b23/rooms/8a1c4e2f-3b6d-4f7a-8e90-1c2d3e4f5a6b
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: '200'
+    - expression: res.body.id
+      operator: eq
+      value: '"8a1c4e2f-3b6d-4f7a-8e90-1c2d3e4f5a6b"'
+    - expression: res.body.type
+      operator: eq
+      value: '"Double Deluxe"'
+
 settings:
   encodeUrl: true
   timeout: 0

@@ -8,6 +8,18 @@ http:
   url: http://localhost:8080/api/hotels?location=Atlantis&checkIn=2026-12-20&checkOut=2026-12-23&numGuests=2
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: '200'
+    - expression: res.body
+      operator: isArray
+      value: ''
+    - expression: res.body
+      operator: length
+      value: '0'
+
 settings:
   encodeUrl: true
   timeout: 0

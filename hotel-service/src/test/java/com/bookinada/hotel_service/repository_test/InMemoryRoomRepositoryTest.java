@@ -91,4 +91,11 @@ class InMemoryRoomRepositoryTest {
     void findByHotelIdsAndCapacity_noHotels_isEmpty() {
         assertTrue(rooms.findByHotelIdsAndCapacity(List.of(), 1).isEmpty());
     }
+
+    @Test
+    void findByHotelId_returnsRoomsInStableInsertionOrder() {
+        List<UUID> ids = rooms.findByHotelId(LISBON_AVENIDA_HOTEL).stream().map(Room::getId).toList();
+
+        assertEquals(List.of(AVENIDA_DOUBLE_DELUXE, AVENIDA_SINGLE, AVENIDA_FAMILY), ids);
+    }
 }

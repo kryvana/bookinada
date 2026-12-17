@@ -8,11 +8,15 @@ http:
   url: http://localhost:8080/api/hotels/00000000-0000-0000-0000-000000000000
   auth: inherit
 
+
 runtime:
   assertions:
     - expression: res.status
       operator: eq
-      value: "404"
+      value: '404'
+    - expression: res.body.code
+      operator: eq
+      value: '"HOTEL_NOT_FOUND"'
 
 settings:
   encodeUrl: true

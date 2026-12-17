@@ -4,9 +4,19 @@ import com.bookinada.hotel_service.domain.Room;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
-import java.util.*;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
-import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.*;
+import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.BERLIN_HOTEL;
+import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.LISBON_ALFAMA_HOTEL;
+import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.LISBON_AVENIDA_HOTEL;
+import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.LONDON_HOTEL;
+import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.LONDON_SECOND_HOTEL;
+import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.PARIS_HOTEL;
 
 @Repository
 public class InMemoryRoomRepository implements RoomRepository {
@@ -25,7 +35,8 @@ public class InMemoryRoomRepository implements RoomRepository {
     public static final UUID SPREE_DOUBLE = UUID.fromString("1a2b3c4d-0000-4000-8000-000000000012");
     public static final UUID ALFAMA_DOUBLE = UUID.fromString("1a2b3c4d-0000-4000-8000-000000000013");
 
-    private final Map<UUID, Room> rooms = new HashMap<>();
+    // LinkedHashMap keeps insertion order, so room lists come back in a stable order on every run.
+    private final Map<UUID, Room> rooms = new LinkedHashMap<>();
 
     public InMemoryRoomRepository() {
         add(AVENIDA_DOUBLE_DELUXE, LISBON_AVENIDA_HOTEL, "Double Deluxe", 2, "120.00");

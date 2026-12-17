@@ -1,11 +1,15 @@
 package com.bookinada.hotel_service.service;
 
-import com.bookinada.hotel_service.domain.*;
+import com.bookinada.hotel_service.domain.DateRange;
+import com.bookinada.hotel_service.domain.GuestDetails;
+import com.bookinada.hotel_service.domain.Reservation;
+import com.bookinada.hotel_service.domain.Room;
 import com.bookinada.hotel_service.domain.exceptions.ReservationNotFoundException;
 import com.bookinada.hotel_service.domain.exceptions.RoomUnavailableException;
 import com.bookinada.hotel_service.repository.ReservationRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -30,7 +34,7 @@ public class ReservationService {
         Room room = hotelService.getRoom(hotelId, roomId);   // error handling, hotel found + room belongs
 
         synchronized (roomLocks.computeIfAbsent(roomId, id -> new Object())) {
-            if (!RoomAvailability.isFree(room, stay, reservationRepository.findByRoomId(roomId))) {
+            if (!reservationRepository.findOverlapping(List.of(roomId), stay).isEmpty()) {
                 throw new RoomUnavailableException("Room " + roomId + " is not available for these dates");
             }
 

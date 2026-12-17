@@ -25,6 +25,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -93,7 +94,7 @@ class ReservationServiceTest {
     @Test
     void createReservation_freeRoom_savesAndReturnsReservationWithAllData() {
         when(hotelService.getRoom(HOTEL_ID, ROOM_ID)).thenReturn(DOUBLE);
-        when(reservationRepository.findByRoomId(ROOM_ID)).thenReturn(List.of());
+        when(reservationRepository.findOverlapping(eq(List.of(ROOM_ID)), any())).thenReturn(List.of());
 
         Reservation result = reservationService.createReservation(USER_ID, HOTEL_ID, ROOM_ID, dec(20, 23), JANE, 2);
 
@@ -111,7 +112,7 @@ class ReservationServiceTest {
     @Test
     void createReservation_generatesANewIdEachTime() {
         when(hotelService.getRoom(HOTEL_ID, ROOM_ID)).thenReturn(DOUBLE);
-        when(reservationRepository.findByRoomId(ROOM_ID)).thenReturn(List.of());
+        when(reservationRepository.findOverlapping(eq(List.of(ROOM_ID)), any())).thenReturn(List.of());
 
         Reservation first = reservationService.createReservation(USER_ID, HOTEL_ID, ROOM_ID, dec(1, 3), JANE, 1);
         Reservation second = reservationService.createReservation(USER_ID, HOTEL_ID, ROOM_ID, dec(5, 7), JANE, 1);
@@ -122,22 +123,13 @@ class ReservationServiceTest {
     @Test
     void createReservation_overlappingBooking_throwsRoomUnavailable_andSavesNothing() {
         when(hotelService.getRoom(HOTEL_ID, ROOM_ID)).thenReturn(DOUBLE);
-        when(reservationRepository.findByRoomId(ROOM_ID)).thenReturn(List.of(existingBooking(dec(20, 23))));
+        when(reservationRepository.findOverlapping(List.of(ROOM_ID), dec(22, 25))).thenReturn(List.of(existingBooking(dec(20, 23))));
 
         RoomUnavailableException ex = assertThrows(RoomUnavailableException.class,
                 () -> reservationService.createReservation(USER_ID, HOTEL_ID, ROOM_ID, dec(22, 25), JANE, 2));
 
         assertEquals("ROOM_UNAVAILABLE", ex.getCode());
         verify(reservationRepository, never()).save(any());
-    }
-
-    @Test
-    void createReservation_backToBackStay_isAllowed() {
-        // Existing booking ends on the 23rd; checkOut is exclusive, so a stay starting on the 23rd is free.
-        when(hotelService.getRoom(HOTEL_ID, ROOM_ID)).thenReturn(DOUBLE);
-        when(reservationRepository.findByRoomId(ROOM_ID)).thenReturn(List.of(existingBooking(dec(20, 23))));
-
-        assertDoesNotThrow(() -> reservationService.createReservation(USER_ID, HOTEL_ID, ROOM_ID, dec(23, 25), JANE, 2));
     }
 
     @Test
@@ -153,7 +145,7 @@ class ReservationServiceTest {
     @Test
     void createReservation_tooManyGuests_throwsCapacityExceeded_andSavesNothing() {
         when(hotelService.getRoom(HOTEL_ID, ROOM_ID)).thenReturn(DOUBLE);
-        when(reservationRepository.findByRoomId(ROOM_ID)).thenReturn(List.of());
+        when(reservationRepository.findOverlapping(eq(List.of(ROOM_ID)), any())).thenReturn(List.of());
 
         assertThrows(CapacityExceededException.class,
                 () -> reservationService.createReservation(USER_ID, HOTEL_ID, ROOM_ID, dec(20, 23), JANE, 3));

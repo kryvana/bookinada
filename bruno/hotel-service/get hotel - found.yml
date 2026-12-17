@@ -8,11 +8,18 @@ http:
   url: http://localhost:8080/api/hotels/0f8c1a2b-0000-4000-8000-000000000001
   auth: inherit
 
+
 runtime:
   assertions:
     - expression: res.status
       operator: eq
-      value: "200"
+      value: '200'
+    - expression: res.body.id
+      operator: eq
+      value: '"0f8c1a2b-0000-4000-8000-000000000001"'
+    - expression: res.body.name
+      operator: eq
+      value: '"The Thames View"'
 
 settings:
   encodeUrl: true

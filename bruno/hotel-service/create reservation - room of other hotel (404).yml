@@ -17,6 +17,15 @@ http:
       }
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: '404'
+    - expression: res.body.code
+      operator: eq
+      value: '"ROOM_NOT_FOUND"'
+
 settings:
   encodeUrl: true
   timeout: 0

@@ -8,6 +8,15 @@ http:
   url: http://localhost:8080/api/reservations/00000000-0000-4000-8000-000000000000
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: '404'
+    - expression: res.body.code
+      operator: eq
+      value: '"RESERVATION_NOT_FOUND"'
+
 settings:
   encodeUrl: true
   timeout: 0

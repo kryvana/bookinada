@@ -8,6 +8,21 @@ http:
   url: http://localhost:8080/api/hotels?location=%20london%20&checkIn=2026-12-24&checkOut=2026-12-27&numGuests=3
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: '200'
+    - expression: res.body
+      operator: isArray
+      value: ''
+    - expression: res.body
+      operator: length
+      value: '1'
+    - expression: res.body[0].name
+      operator: eq
+      value: '"The Thames View"'
+
 settings:
   encodeUrl: true
   timeout: 0

@@ -74,4 +74,57 @@ class InMemoryReservationRepositoryTest {
     void findById_unknownId_isEmpty() {
         assertTrue(reservations.findById(UUID.randomUUID()).isEmpty());
     }
+
+    // ---------- findOverlapping: the single place that answers "is this room booked for these dates?" ----------
+
+    private static DateRange dec(int from, int to) {
+        return new DateRange(LocalDate.of(2026, 12, from), LocalDate.of(2026, 12, to));
+    }
+
+    @Test
+    void findOverlapping_returnsReservationThatOverlapsTheStay() {
+        Reservation existing = booking(room); // 20-23 Dec
+        reservations.save(existing);
+
+        assertEquals(List.of(existing), reservations.findOverlapping(List.of(room.getId()), dec(22, 25)));
+    }
+
+    @Test
+    void findOverlapping_backToBackStays_doNotOverlap() {
+        // checkOut is exclusive: 20-23 and 23-25 share no night, and neither do 18-20 and 20-23.
+        reservations.save(booking(room));
+
+        assertTrue(reservations.findOverlapping(List.of(room.getId()), dec(23, 25)).isEmpty());
+        assertTrue(reservations.findOverlapping(List.of(room.getId()), dec(18, 20)).isEmpty());
+    }
+
+    @Test
+    void findOverlapping_stayInsideOrAroundBooking_overlaps() {
+        reservations.save(booking(room)); // 20-23 Dec
+
+        assertEquals(1, reservations.findOverlapping(List.of(room.getId()), dec(21, 22)).size());
+        assertEquals(1, reservations.findOverlapping(List.of(room.getId()), dec(19, 24)).size());
+    }
+
+    @Test
+    void findOverlapping_ignoresRoomsThatWereNotAskedFor() {
+        reservations.save(booking(otherHotelsRoom));
+
+        assertTrue(reservations.findOverlapping(List.of(room.getId()), dec(20, 23)).isEmpty());
+    }
+
+    @Test
+    void findOverlapping_severalRooms_returnsBookingsOfAllOfThem() {
+        reservations.save(booking(room));
+        reservations.save(booking(otherHotelsRoom));
+
+        assertEquals(2, reservations.findOverlapping(List.of(room.getId(), otherHotelsRoom.getId()), dec(20, 23)).size());
+    }
+
+    @Test
+    void findOverlapping_noRooms_isEmpty() {
+        reservations.save(booking(room));
+
+        assertTrue(reservations.findOverlapping(List.of(), dec(20, 23)).isEmpty());
+    }
 }

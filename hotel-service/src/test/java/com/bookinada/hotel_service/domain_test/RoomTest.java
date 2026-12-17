@@ -8,7 +8,6 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 
 import static com.bookinada.hotel_service.domain_test.TestIds.id;
 import java.time.LocalDate;

@@ -4,8 +4,12 @@ import com.bookinada.hotel_service.domain.Hotel;
 import com.bookinada.hotel_service.repository.InMemoryHotelRepository;
 import org.junit.jupiter.api.Test;
 
+import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.LISBON_ALFAMA_HOTEL;
+import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.LISBON_AVENIDA_HOTEL;
 import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.LONDON_HOTEL;
+import static com.bookinada.hotel_service.repository.InMemoryHotelRepository.LONDON_SECOND_HOTEL;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,5 +36,13 @@ class InMemoryHotelRepositoryTest {
     @Test
     void findById_null_isEmpty() {
         assertTrue(repository.findById(null).isEmpty());
+    }
+
+    @Test
+    void findByLocation_returnsHotelsInStableInsertionOrder() {
+        assertEquals(List.of(LONDON_HOTEL, LONDON_SECOND_HOTEL),
+                repository.findByLocation("London").stream().map(Hotel::getId).toList());
+        assertEquals(List.of(LISBON_AVENIDA_HOTEL, LISBON_ALFAMA_HOTEL),
+                repository.findByLocation("Lisbon").stream().map(Hotel::getId).toList());
     }
 }

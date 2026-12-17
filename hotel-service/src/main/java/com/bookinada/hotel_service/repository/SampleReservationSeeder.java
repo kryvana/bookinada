@@ -10,7 +10,9 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import static com.bookinada.hotel_service.repository.InMemoryRoomRepository.*;
+import static com.bookinada.hotel_service.repository.InMemoryRoomRepository.ALFAMA_DOUBLE;
+import static com.bookinada.hotel_service.repository.InMemoryRoomRepository.AVENIDA_DOUBLE_DELUXE;
+import static com.bookinada.hotel_service.repository.InMemoryRoomRepository.THAMES_DOUBLE;
 
 /**
  * Puts a few sample reservations into the in-memory store at startup, so availability

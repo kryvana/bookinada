@@ -8,6 +8,21 @@ http:
   url: http://localhost:8080/api/hotels?location=Lisbon&checkIn=2026-12-22&checkOut=2026-12-24&numGuests=2
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: '200'
+    - expression: res.body
+      operator: isArray
+      value: ''
+    - expression: res.body
+      operator: length
+      value: '2'
+    - expression: res.body[0].name
+      operator: eq
+      value: '"Hotel Avenida"'
+
 settings:
   encodeUrl: true
   timeout: 0

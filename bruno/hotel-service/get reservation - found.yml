@@ -8,6 +8,21 @@ http:
   url: http://localhost:8080/api/reservations/c7d9e1f3-5a2b-4c6d-9e8f-0a1b2c3d4e5f
   auth: inherit
 
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: '200'
+    - expression: res.body.reservationId
+      operator: eq
+      value: '"c7d9e1f3-5a2b-4c6d-9e8f-0a1b2c3d4e5f"'
+    - expression: res.body.totalPrice
+      operator: eq
+      value: '360.0'
+    - expression: res.body.userId
+      operator: isUndefined
+      value: ''
+
 settings:
   encodeUrl: true
   timeout: 0
