@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -19,6 +20,11 @@ public class InMemoryReservationRepository implements ReservationRepository {
     @Override
     public void save(Reservation reservation) {
         reservations.put(reservation.getId(), reservation);
+    }
+
+    @Override
+    public Optional<Reservation> findById(UUID reservationId) {
+        return Optional.ofNullable(reservations.get(reservationId));
     }
 
     @Override

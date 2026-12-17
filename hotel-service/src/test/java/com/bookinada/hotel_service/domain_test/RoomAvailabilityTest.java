@@ -29,7 +29,7 @@ class RoomAvailabilityTest {
     }
 
     private static Reservation booking(Room room, DateRange stay) {
-        return Reservation.create(UUID.randomUUID(), room, stay, 1, GUEST);
+        return Reservation.create(UUID.randomUUID(), UUID.randomUUID(), room, stay, 1, GUEST);
     }
 
     // ---------- isFree ----------

@@ -25,6 +25,9 @@ public class SampleReservationSeeder implements ApplicationRunner {
     public static final UUID THAMES_DOUBLE_DEC_24_27 = UUID.fromString("2b3c4d5e-0000-4000-8000-000000000002");
     public static final UUID ALFAMA_DOUBLE_DEC_20_22 = UUID.fromString("2b3c4d5e-0000-4000-8000-000000000003");
 
+    // Owner of the sample bookings. Real user ids will come from the login token once authentication exists.
+    public static final UUID SAMPLE_USER = UUID.fromString("9d8c7b6a-0000-4000-8000-000000000001");
+
     private final RoomRepository roomRepository;
     private final ReservationRepository reservationRepository;
 
@@ -48,7 +51,7 @@ public class SampleReservationSeeder implements ApplicationRunner {
         var room = roomRepository.findById(roomId)
                 .orElseThrow(() -> new IllegalStateException("Sample room " + roomId + " is missing"));
         reservationRepository.save(Reservation.create(
-                reservationId, room, new DateRange(checkIn, checkOut), numGuests, new GuestDetails(firstName, lastName)));
+                reservationId, SAMPLE_USER, room, new DateRange(checkIn, checkOut), numGuests, new GuestDetails(firstName, lastName)));
     }
 
     private static LocalDate dec(int day) {

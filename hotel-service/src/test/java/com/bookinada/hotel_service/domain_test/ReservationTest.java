@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ReservationTest {
 
+    private static final UUID USER = id("USER1");
+
     private Room room;
     private DateRange stay;
     private GuestDetails guest;
@@ -35,7 +37,7 @@ class ReservationTest {
     }
 
     private Reservation reservation(UUID id) {
-        return Reservation.create(id, room, stay, 2, guest);
+        return Reservation.create(id, USER, room, stay, 2, guest);
     }
 
     // ---------- create: success ----------
@@ -68,7 +70,7 @@ class ReservationTest {
 
     @Test
     void create_guestsEqualToCapacity_succeeds() {
-        assertDoesNotThrow(() -> Reservation.create(id("RE1"), room, stay, 2, guest));
+        assertDoesNotThrow(() -> Reservation.create(id("RE1"), USER, room, stay, 2, guest));
     }
 
     // ---------- create: failure ----------
@@ -76,43 +78,54 @@ class ReservationTest {
     @Test
     void create_guestsExceedCapacity_throwsCapacityExceeded() {
         assertThrows(CapacityExceededException.class,
-                () -> Reservation.create(id("RE1"), room, stay, 3, guest));
+                () -> Reservation.create(id("RE1"), USER, room, stay, 3, guest));
     }
 
     @Test
     void create_zeroGuests_throwsInvalidRequest() {
         assertThrows(InvalidRequestException.class,
-                () -> Reservation.create(id("RE1"), room, stay, 0, guest));
+                () -> Reservation.create(id("RE1"), USER, room, stay, 0, guest));
     }
 
     @Test
     void create_negativeGuests_throwsInvalidRequest() {
         assertThrows(InvalidRequestException.class,
-                () -> Reservation.create(id("RE1"), room, stay, -1, guest));
+                () -> Reservation.create(id("RE1"), USER, room, stay, -1, guest));
     }
 
     @Test
     void create_nullRoom_throwsIllegalArgument() {
         assertThrows(IllegalArgumentException.class,
-                () -> Reservation.create(id("RE1"), null, stay, 2, guest));
+                () -> Reservation.create(id("RE1"), USER, null, stay, 2, guest));
     }
 
     @Test
     void create_nullStay_throwsIllegalArgument() {
         assertThrows(IllegalArgumentException.class,
-                () -> Reservation.create(id("RE1"), room, null, 2, guest));
+                () -> Reservation.create(id("RE1"), USER, room, null, 2, guest));
     }
 
     @Test
     void create_nullGuest_throwsInvalidRequest() {
         assertThrows(InvalidRequestException.class,
-                () -> Reservation.create(id("RE1"), room, stay, 2, null));
+                () -> Reservation.create(id("RE1"), USER, room, stay, 2, null));
+    }
+
+    @Test
+    void create_validInput_storesUserId() {
+        assertEquals(USER, reservation(id("RE457")).getUserId());
+    }
+
+    @Test
+    void create_nullUserId_throwsIllegalArgument() {
+        assertThrows(IllegalArgumentException.class,
+                () -> Reservation.create(id("RE1"), null, room, stay, 2, guest));
     }
 
     @Test
     void create_nullId_throwsIllegalArgument() {
         assertThrows(IllegalArgumentException.class,
-                () -> Reservation.create(null, room, stay, 2, guest));
+                () -> Reservation.create(null, USER, room, stay, 2, guest));
     }
 
     // ---------- overlaps ----------
@@ -165,8 +178,8 @@ class ReservationTest {
 
     @Test
     void equals_sameId_isEqualEvenIfOtherFieldsDiffer() {
-        Reservation first = Reservation.create(id("RE1"), room, range(20, 23), 2, guest);
-        Reservation second = Reservation.create(id("RE1"), room, range(25, 27), 1, new GuestDetails("John", "Smith"));
+        Reservation first = Reservation.create(id("RE1"), USER, room, range(20, 23), 2, guest);
+        Reservation second = Reservation.create(id("RE1"), USER, room, range(25, 27), 1, new GuestDetails("John", "Smith"));
 
         assertEquals(first, second);
         assertEquals(first.hashCode(), second.hashCode());

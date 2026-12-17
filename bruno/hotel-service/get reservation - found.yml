@@ -1,0 +1,16 @@
+info:
+  name: get reservation - found
+  type: http
+  seq: 28
+
+http:
+  method: GET
+  url: http://localhost:8080/api/reservations/c7d9e1f3-5a2b-4c6d-9e8f-0a1b2c3d4e5f
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

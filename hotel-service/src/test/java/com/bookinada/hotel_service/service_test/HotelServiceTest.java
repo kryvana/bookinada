@@ -139,7 +139,7 @@ class HotelServiceTest {
     }
 
     private static Reservation booking(Room room, DateRange stay) {
-        return Reservation.create(UUID.randomUUID(), room, stay, 1, new GuestDetails("Jane", "Doe"));
+        return Reservation.create(UUID.randomUUID(), UUID.randomUUID(), room, stay, 1, new GuestDetails("Jane", "Doe"));
     }
 
     /** Repositories may hand out immutable lists (List.of), so the service must not modify them. */

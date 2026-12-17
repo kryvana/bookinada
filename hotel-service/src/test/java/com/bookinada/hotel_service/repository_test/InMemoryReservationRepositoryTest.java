@@ -25,7 +25,7 @@ class InMemoryReservationRepositoryTest {
 
     private static Reservation booking(Room room) {
         DateRange stay = new DateRange(LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 23));
-        return Reservation.create(UUID.randomUUID(), room, stay, 1, new GuestDetails("Jane", "Doe"));
+        return Reservation.create(UUID.randomUUID(), UUID.randomUUID(), room, stay, 1, new GuestDetails("Jane", "Doe"));
     }
 
     @Test
@@ -60,5 +60,18 @@ class InMemoryReservationRepositoryTest {
     @Test
     void findByRoomId_roomWithoutReservations_isEmpty() {
         assertTrue(reservations.findByRoomId(UUID.randomUUID()).isEmpty());
+    }
+
+    @Test
+    void findById_savedReservation_isFound() {
+        Reservation reservation = booking(room);
+        reservations.save(reservation);
+
+        assertEquals(java.util.Optional.of(reservation), reservations.findById(reservation.getId()));
+    }
+
+    @Test
+    void findById_unknownId_isEmpty() {
+        assertTrue(reservations.findById(UUID.randomUUID()).isEmpty());
     }
 }

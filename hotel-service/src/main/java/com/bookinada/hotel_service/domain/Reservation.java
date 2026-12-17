@@ -8,6 +8,7 @@ import java.util.UUID;
 
 public class Reservation {
     private final UUID id;
+    private final UUID userId;
     private final UUID hotelId;
     private final UUID roomId;
     private final DateRange stay;
@@ -15,9 +16,12 @@ public class Reservation {
     private final GuestDetails guestDetails;
     private final BigDecimal totalPrice;
 
-    private Reservation(UUID id, UUID hotelId, UUID roomId, DateRange stay, GuestDetails guestDetails, int numberOfGuests, BigDecimal totalPrice) {
+    private Reservation(UUID id, UUID userId, UUID hotelId, UUID roomId, DateRange stay, GuestDetails guestDetails, int numberOfGuests, BigDecimal totalPrice) {
         if (id == null) {
             throw new IllegalArgumentException("Reservation ID must not be null");
+        }
+        if (userId == null) {
+            throw new IllegalArgumentException("User ID must not be null");
         }
         if (hotelId == null) {
             throw new IllegalArgumentException("Hotel ID must not be null");
@@ -38,6 +42,7 @@ public class Reservation {
             throw new IllegalArgumentException("Total price must not be negative");
         }
         this.id = id;
+        this.userId = userId;
         this.hotelId = hotelId;
         this.roomId = roomId;
         this.stay = stay;
@@ -46,7 +51,7 @@ public class Reservation {
         this.totalPrice = totalPrice;
     }
 
-    public static Reservation create(UUID id, Room room, DateRange stay, int numGuests, GuestDetails guest) {
+    public static Reservation create(UUID id, UUID userId, Room room, DateRange stay, int numGuests, GuestDetails guest) {
         if (room == null) {
             throw new IllegalArgumentException("Room must not be null");
         }
@@ -56,7 +61,7 @@ public class Reservation {
         if (!room.canAccommodate(numGuests)) {
             throw new CapacityExceededException("Room " + room.getId() + " does not have enough capacity for " + numGuests + " guests");
         }
-        return new Reservation(id, room.getHotelId(), room.getId(), stay, guest, numGuests, room.priceFor(stay));
+        return new Reservation(id, userId, room.getHotelId(), room.getId(), stay, guest, numGuests, room.priceFor(stay));
     }
 
     public boolean overlaps(DateRange other) {
@@ -79,6 +84,10 @@ public class Reservation {
 
     public UUID getId() {
         return id;
+    }
+
+    public UUID getUserId() {
+        return userId;
     }
 
     public UUID getHotelId() {
