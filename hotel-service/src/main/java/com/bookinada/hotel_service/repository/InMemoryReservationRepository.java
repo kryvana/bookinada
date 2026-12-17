@@ -14,7 +14,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class InMemoryReservationRepository implements ReservationRepository {
 
     // ConcurrentHashMap runs on parallel threads and stays consistent under parallel reads/writes
-    // TODO: Prevent double bookings
     private final Map<UUID, Reservation> reservations = new ConcurrentHashMap<>();
 
     @Override

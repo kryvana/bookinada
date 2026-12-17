@@ -16,7 +16,7 @@ public class Reservation {
     private final GuestDetails guestDetails;
     private final BigDecimal totalPrice;
 
-    private Reservation(UUID id, UUID userId, UUID hotelId, UUID roomId, DateRange stay, GuestDetails guestDetails, int numberOfGuests, BigDecimal totalPrice) {
+    private Reservation(UUID id, UUID userId, UUID hotelId, UUID roomId, DateRange stay, int numberOfGuests, GuestDetails guestDetails, BigDecimal totalPrice) {
         if (id == null) {
             throw new IllegalArgumentException("Reservation ID must not be null");
         }
@@ -61,7 +61,7 @@ public class Reservation {
         if (!room.canAccommodate(numGuests)) {
             throw new CapacityExceededException("Room " + room.getId() + " does not have enough capacity for " + numGuests + " guests");
         }
-        return new Reservation(id, userId, room.getHotelId(), room.getId(), stay, guest, numGuests, room.priceFor(stay));
+        return new Reservation(id, userId, room.getHotelId(), room.getId(), stay, numGuests, guest, room.priceFor(stay));
     }
 
     public boolean overlaps(DateRange other) {

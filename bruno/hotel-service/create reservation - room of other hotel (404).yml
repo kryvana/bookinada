@@ -1,0 +1,25 @@
+info:
+  name: create reservation - room of other hotel (404)
+  type: http
+  seq: 35
+
+http:
+  method: POST
+  url: http://localhost:8080/api/hotels/3f2b8c1e-7a4d-4e9b-9c21-5d8e6f0a1b23/rooms/1a2b3c4d-0000-4000-8000-000000000004/reservations
+  body:
+    type: json
+    data: |-
+      {
+        "checkIn": "2027-01-05",
+        "checkOut": "2027-01-07",
+        "numGuests": 1,
+        "guestDetails": { "firstName": "Jane", "lastName": "Doe" }
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
